@@ -1,0 +1,138 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #fbe9ef;
+        color:#3b1b3f;
+        max-width: 400px;
+        margin: auto;
+        padding: 20px;
+    }
+    h1, h2 {
+        font-family: Arial, Helvetica, sans-serif;
+        text-align: center;
+        color: #3b1b3f
+
+    }
+    input, button {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+        margin: 6px 0 14px;
+        font-size: 16px;
+        border-radius: 8px;
+    
+    }
+    button {
+        background-color:#3b1d3f;
+        color: #fdf0d7;
+        border: none;
+    }
+    table {
+        width: 100%;
+        text-align: center;
+        background-color: white;
+        border-collapse: collapse;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(59, 29,63, 0.15);
+    }
+    th {
+        background-color:#3b1b3f;
+        color: #fdf0d7;
+        padding: 12px;
+        font-size: 14px;
+    }
+    td{
+
+        padding: 18px 8px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #3b1d3f;
+    }
+
+#result:not(:empty){
+    background-color: white;
+    padding: 16px;
+    border-radius: 12px;
+    line-height: 1.8;
+    text-align: center;
+    white-space: pre-line;
+    box-shadow: 0 4px 12px rgba(59, 29,63, 0.15);
+
+}
+    
+</style>
+
+<!--Input Form -->
+<h1> Pay off my debt </h1>
+<label for="balance">How much do you owe?</label>
+<input id="balance" type="number" placeholder="5000"><br>
+<label for="apr"> Interest Rate APR %</label>
+<input id="apr" type="number" placeholder="7"><br>
+<label for="date">When do you want to pay it off?</label>
+<input id="date" type="date" placeholder="date"><br>
+<label for="current">How much do you pay per month now?</label>
+<input id="current" type="number" placeholder="150"><br>
+<button onclick="show()">Calculate</button>
+<p id="result"></p>
+<h2>What to pay to finish by your date</h2>
+<table>
+  <tr> <th>Daily</th> <th>Weekly</th> <th>2 Weeks</th> </tr>
+  <tr> <td id="daily"></td> <td id="weekly"></td> <td id="biweekly"></td> </tr>
+</table>
+
+
+<!-- js script --> 
+<script>
+    function show(){
+        document.getElementById("daily").textContent="";
+        document.getElementById("weekly").textContent="";
+        document.getElementById("biweekly").textContent="";
+
+        const balance = Number(document.getElementById("balance").value);
+        const apr = Number(document.getElementById("apr").value);
+        const monthlyRate = apr / 100 / 12;
+        const monthlyInterest = balance * monthlyRate;
+        const current = Number(document.getElementById("current").value);
+        const target = new Date(document.getElementById("date").value + "T00:00");
+        const today = new Date();
+        const months = (target.getFullYear() - today.getFullYear()) * 12 + (target.getMonth() - today.getMonth());
+     if(months < 1){
+    // show a message
+    document.getElementById("result").textContent = "Pick a date after this month";
+    return; //stop here
+}  if (!balance || !apr || !months || !current){
+    document.getElementById("result").textContent = "Error! Fill all empty boxes.";
+    return;
+}
+if (current <= monthlyInterest){
+    document.getElementById("result").textContent = "Your current monthly payment doesn't cover the interest. Enter a higher amount.";
+    return;
+}
+
+const payment = balance * monthlyRate / (1 - Math.pow(1 + monthlyRate, -months));
+const yearly = payment * 12;
+const daily = yearly / 365;
+const weekly = yearly / 52;
+const biweekly = yearly / 26;
+const totalPaid = payment * months;
+const totalInterest = (payment * months) - balance;
+const currentMonths = -Math.log(1 - monthlyRate * balance / current) / Math.log(1 + monthlyRate);
+const currentInterest = current * currentMonths - balance;
+const saved = currentInterest - totalInterest;
+const currentPayments = Math.ceil(currentMonths);
+const monthsSooner = currentPayments - months; 
+if (current >= payment){
+    document.getElementById("result").textContent ="You're Already on Track!"}
+    else {
+        document.getElementById("result").textContent = "New Monthly Payment $" + payment.toFixed(2) + " \nTotal Interest $" + totalInterest.toFixed(2) + "\nYou Save $" + saved.toFixed(2) + "\nDebt Free " + monthsSooner + " months sooner!"; }
+       
+
+document.getElementById("daily").textContent = "$" + daily.toFixed(2);
+document.getElementById("weekly").textContent = "$" + weekly.toFixed(2);
+document.getElementById("biweekly").textContent = "$" + biweekly.toFixed(2);
+        
+    }
+
+</script>
